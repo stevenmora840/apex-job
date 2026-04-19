@@ -1,0 +1,19 @@
+[Unit]
+Description=APEX Job Background Scheduler
+After=network.target
+
+[Service]
+Type=simple
+User=apex
+WorkingDirectory=/opt/apex-job
+Environment="PATH=/opt/apex-job/venv/bin"
+EnvironmentFile=/opt/apex-job/.env
+ExecStart=/opt/apex-job/venv/bin/python scheduler.py
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=apex-scheduler
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,137 @@
+{
+  "personal": {
+    "name": "Steven Joel Mora",
+    "email": "stevenmora840@gmail.com",
+    "phone": "310-291-1461",
+    "location": "Bellflower, CA",
+    "linkedin": "https://www.linkedin.com/in/stevenjoelmora/",
+    "languages": ["English", "Spanish"]
+  },
+  "clearance": {
+    "level": "Secret",
+    "status": "Active",
+    "issuing_agency": "US Navy / DoD",
+    "required": false,
+    "note": "Nice to have but NOT required - opens more opportunities"
+  },
+  "target": {
+    "roles": [
+      "Senior Data Analyst",
+      "Data Analyst",
+      "Analytics Engineer",
+      "BI Engineer",
+      "Data Engineer",
+      "Intelligence Analyst",
+      "Systems Analyst",
+      "Mechanical Engineer",
+      "Systems Engineer"
+    ],
+    "exclude_roles": [
+      "Software Engineer",
+      "Software Developer",
+      "Backend Engineer",
+      "Frontend Engineer",
+      "Full Stack Engineer",
+      "Full Stack Developer",
+      "Site Reliability Engineer",
+      "DevOps Engineer",
+      "ML Engineer",
+      "Machine Learning Engineer",
+      "Software Architect"
+    ],
+    "industries": ["Defense", "Aerospace", "Tech", "Government"],
+    "locations": ["Los Angeles, CA", "Remote", "Hybrid - Los Angeles"],
+    "usa_only": true,
+    "onsite_max_miles_from": "Torrance, CA",
+    "onsite_max_miles": 20,
+    "salary_floor": 150000,
+    "salary_target": 250000,
+    "company_preference": "growth_stage",
+    "exclude_stagnant": true,
+    "open_to_relocation": false,
+    "coding_skill_level": "below_average"
+  },
+  "skills": {
+    "primary": ["SQL", "Tableau", "Tableau Prep", "Oracle Data Warehouse", "Oracle BI"],
+    "secondary": ["MATLAB", "SolidWorks", "CATIA", "LabView", "GitHub", "Excel"],
+    "concepts": [
+      "Cloud Infrastructure Data Integration",
+      "Agile Project Management",
+      "KPI Development",
+      "Root-Cause Analysis",
+      "ETL/ELT Pipelines",
+      "Data Modeling",
+      "Executive Reporting",
+      "Stakeholder Management",
+      "Process Automation"
+    ],
+    "emerging": ["Python", "Power BI", "dbt", "Snowflake"]
+  },
+  "experience": [
+    {
+      "company": "NAVSEA - Acquisition & Readiness Division",
+      "title": "Senior Data Analyst / Project Lead",
+      "start": "2021-07",
+      "end": null,
+      "current": true,
+      "location": "Corona, CA",
+      "clearance_required": true,
+      "highlights": [
+        "Automated situational awareness reporting across 40+ SQL data models, saving the US Navy 100+ analyst hours annually",
+        "Integrated 35+ disparate data sources (maintenance, modernization, weapon systems, inspection) into unified dashboards",
+        "Reduced maintenance delay days by 15% through root-cause analysis and SQL-based automated monitoring pipelines",
+        "Accelerated project upgrades by >25% (1 week per project) through new data handling and visualization standards",
+        "Eliminated 100+ hours of manual analysis annually with SQL-based automated pipelines",
+        "Reduced customer analysis effort by 80+ hours annually through KPI dashboards",
+        "Led Interface Control Working Groups (ICWGs) with internal and external partners",
+        "Delivered executive-ready dashboards and summaries to Navy leadership (TYCOMs)"
+      ]
+    },
+    {
+      "company": "Cal State LA College of Engineering",
+      "title": "Rocket Structural Design Student - Senior Capstone",
+      "start": "2020-08",
+      "end": "2021-05",
+      "current": false,
+      "highlights": [
+        "Designed solid rocket fuselage using SolidWorks with FEA thermal and stress simulations",
+        "Authored MATLAB code to validate Von Mises failure theory",
+        "Conducted successful 1000 psi hydrostatic test to validate structural calculations"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "B.S. Mechanical Engineering",
+      "school": "California State University of Los Angeles",
+      "location": "Los Angeles, CA",
+      "year": 2021
+    },
+    {
+      "degree": "A.S. Applied Mathematics",
+      "school": "Long Beach City College",
+      "location": "Long Beach, CA",
+      "year": 2019
+    }
+  ],
+  "resume_variants": {
+    "defense_analytics": {
+      "name": "Defense Analytics",
+      "description": "Leads with NAVSEA clearance + impact metrics. Best for defense contractors.",
+      "tone": "formal",
+      "lead_with": "clearance_and_impact"
+    },
+    "tech_analytics": {
+      "name": "Tech Analytics",
+      "description": "Leads with automation wins and tech stack. Best for tech companies.",
+      "tone": "direct",
+      "lead_with": "automation_and_scale"
+    },
+    "hybrid_me_data": {
+      "name": "Hybrid ME + Data",
+      "description": "Leads with engineering degree + analytics career crossover. Best for aerospace/systems roles.",
+      "tone": "technical",
+      "lead_with": "engineering_foundation"
+    }
+  }
+}

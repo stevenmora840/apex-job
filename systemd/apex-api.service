@@ -1,0 +1,19 @@
+[Unit]
+Description=APEX Job API Service
+After=network.target
+
+[Service]
+Type=simple
+User=apex
+WorkingDirectory=/opt/apex-job
+Environment="PATH=/opt/apex-job/venv/bin"
+EnvironmentFile=/opt/apex-job/.env
+ExecStart=/opt/apex-job/venv/bin/python -m uvicorn apex.dashboard.server:app --host 0.0.0.0 --port 8000
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=apex-api
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,85 @@
+{
+  "system": {
+    "auto_mode": false,
+    "auto_apply_threshold": 88,
+    "review_threshold": 60,
+    "stretch_threshold": 50,
+    "discovery_interval_hours": 6,
+    "max_applications_per_day": 20,
+    "follow_up_days_1": 5,
+    "follow_up_days_2": 10
+  },
+  "sources": {
+    "indeed": true,
+    "usajobs": true,
+    "clearance_jobs": true,
+    "linkedin": true,
+    "wellfound": true,
+    "hacker_news": true,
+    "direct_careers": true
+  },
+  "scoring_weights": {
+    "clearance_match": 0.20,
+    "skills_overlap": 0.25,
+    "salary_range": 0.20,
+    "location_match": 0.15,
+    "company_growth": 0.10,
+    "seniority_fit": 0.10
+  },
+  "notifications": {
+    "email_digest": true,
+    "email_on_response": true,
+    "email_on_new_matches": true,
+    "digest_time": "08:00",
+    "digest_timezone": "America/Los_Angeles"
+  },
+  "filters": {
+    "min_salary": 150000,
+    "locations": ["Los Angeles", "Remote", "Hybrid"],
+    "usa_only": true,
+    "onsite_max_miles": 20,
+    "onsite_center": "Torrance, CA",
+    "exclude_titles": [
+      "Junior", "Entry Level", "Intern", "Contract-to-Hire",
+      "Software Engineer", "Software Developer",
+      "Backend Engineer", "Frontend Engineer",
+      "Full Stack Engineer", "Full Stack Developer",
+      "Site Reliability Engineer", "SRE",
+      "DevOps Engineer", "ML Engineer",
+      "Machine Learning Engineer", "Software Architect"
+    ],
+    "require_clearance_roles_only": false,
+    "company_blacklist": []
+  },
+  "search_queries": {
+    "data_analyst": [
+      "Senior Data Analyst",
+      "Mid-Level Data Analyst",
+      "Senior Analytics Engineer",
+      "Analytics Engineer",
+      "BI Engineer",
+      "Data Engineer",
+      "Intelligence Analyst",
+      "Business Intelligence"
+    ],
+    "mechanical_engineer": [
+      "Senior Mechanical Engineer",
+      "Mid-Level Mechanical Engineer",
+      "Mechanical Engineer",
+      "Senior Systems Engineer",
+      "Mid-Level Systems Engineer"
+    ],
+    "engineering": [
+      "Systems Engineer",
+      "Systems Analyst",
+      "Defense Analyst"
+    ],
+    "clearance_specific": [
+      "Data Analyst Secret Clearance",
+      "Analytics Secret",
+      "BI Analyst Clearance",
+      "Mechanical Engineer Clearance",
+      "Senior Mechanical Engineer Clearance"
+    ]
+  }
+}

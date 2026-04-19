@@ -1,0 +1,48 @@
+[
+  {
+    "company": "ButterflyMX",
+    "job": "Senior Data Analyst",
+    "careers_page": "https://butterflymx.com/careers"
+  },
+  {
+    "company": "Crowe",
+    "job": "Advanced Analytics Developer",
+    "careers_page": "https://crowe.com/careers"
+  },
+  {
+    "company": "County of Los Angeles",
+    "job": "SENIOR DATA SCIENTIST",
+    "careers_page": "https://countyoflosangeles.com/careers"
+  },
+  {
+    "company": "Booz Allen Hamilton",
+    "job": "Data Scientist, Senior",
+    "careers_page": "https://boozallenhamilton.com/careers"
+  },
+  {
+    "company": "Instacart",
+    "job": "Senior Data Analyst",
+    "careers_page": "https://instacart.com/careers"
+  },
+  {
+    "company": "Deloitte",
+    "job": "Technology Support Analyst",
+    "careers_page": "https://deloitte.com/careers"
+  },
+  {
+    "company": "Inizio Engage",
+    "job": "Decision Science Analyst",
+    "careers_page": "https://inizioengage.com/careers"
+  },
+  {
+    "company": "ExecutivePlacements.com",
+    "job": "Remote Senior IT Data Analyst",
+    "search_url": "https://www.google.com/search?q=ExecutivePlacements.com+careers+jobs",
+    "status": "Search manually"
+  },
+  {
+    "company": "GE HealthCare",
+    "job": "Associate Analytics Consultant",
+    "careers_page": "https://gehealthcare.com/careers"
+  }
+]

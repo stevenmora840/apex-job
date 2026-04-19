@@ -1,0 +1,47 @@
+[
+  {
+    "company": "ButterflyMX",
+    "job_title": "Senior Data Analyst",
+    "application_url": "https://butterflymx.com/industries/senior-living/"
+  },
+  {
+    "company": "Crowe",
+    "job_title": "Advanced Analytics Developer",
+    "careers_page": "https://crowe.com/careers",
+    "status": "Manual search required"
+  },
+  {
+    "company": "County of Los Angeles",
+    "job_title": "SENIOR DATA SCIENTIST",
+    "careers_page": "https://countyoflosangeles.com/careers",
+    "status": "Manual search required"
+  },
+  {
+    "company": "Booz Allen Hamilton",
+    "job_title": "Data Scientist",
+    "careers_page": "https://boozallenhamilton.com/careers",
+    "status": "Manual search required"
+  },
+  {
+    "company": "Instacart",
+    "job_title": "Senior Data Analyst",
+    "careers_page": "https://instacart.com/careers",
+    "status": "Manual search required"
+  },
+  {
+    "company": "Deloitte",
+    "job_title": "Tax Transformation",
+    "application_url": "https://deloitte.com//global/en/services/tax.html?icid=top_tax"
+  },
+  {
+    "company": "Inizio Engage",
+    "job_title": "Decision Science",
+    "application_url": "https://inizioengage.com/decision-optimization/"
+  },
+  {
+    "company": "GE HealthCare",
+    "job_title": "Associate Analytics",
+    "careers_page": "https://gehealthcare.com/careers",
+    "status": "Manual search required"
+  }
+]

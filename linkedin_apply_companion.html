@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APEX Job - LinkedIn Easy Apply Companion</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .header h1 { color: #333; font-size: 28px; margin-bottom: 10px; }
+        .header p { color: #666; font-size: 16px; }
+        .stats {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        .stat {
+            background: #f5f5f5;
+            padding: 15px 25px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stat-num { font-size: 24px; font-weight: bold; color: #667eea; }
+        .stat-label { font-size: 12px; color: #999; margin-top: 5px; }
+        .jobs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+        }
+        .job-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .job-card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
+        .job-card.applied { opacity: 0.7; border: 2px solid #4CAF50; }
+        .job-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            position: relative;
+        }
+        .job-number {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255,255,255,0.2);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        .job-company { font-size: 14px; opacity: 0.9; }
+        .job-title { font-size: 18px; font-weight: bold; margin: 8px 0 0 0; }
+        .job-score {
+            display: inline-block;
+            background: rgba(255,255,255,0.3);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+        .job-body { padding: 20px; }
+        .variant-badge {
+            display: inline-block;
+            background: #f0f0f0;
+            color: #333;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-bottom: 15px;
+        }
+        .cover-letter {
+            background: #f9f9f9;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #333;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .button-group { display: flex; gap: 10px; }
+        .btn {
+            flex: 1;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+        .btn-apply { background: #667eea; color: white; }
+        .btn-apply:hover { background: #5568d3; }
+        .btn-copy { background: #f0f0f0; color: #333; }
+        .btn-copy:hover { background: #e0e0e0; }
+        .btn-apply.applied { background: #4CAF50; }
+        .instructions {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .instructions h2 { color: #333; margin-bottom: 15px; font-size: 18px; }
+        .instructions ol { margin-left: 20px; color: #666; line-height: 1.8; }
+        .instructions li { margin-bottom: 10px; }
+        .progress-bar { height: 6px; background: #e0e0e0; border-radius: 3px; margin-top: 15px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #667eea 0%, #764ba2 100%); border-radius: 3px; transition: width 0.3s; }
+        .copied-notify { position: fixed; bottom: 20px; right: 20px; background: #4CAF50; color: white; padding: 15px 20px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); display: none; z-index: 1000; }
+        .timer { position: fixed; bottom: 20px; left: 20px; background: white; padding: 15px 20px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); font-weight: bold; color: #667eea; }
+    </style>
+</head>
+<body>
+    <div class="timer">Time: <span id="timer">0:00</span></div>
+    <div class="copied-notify" id="notify">Cover letter copied!</div>
+
+    <div class="container">
+        <div class="header">
+            <h1>APEX Job - LinkedIn Easy Apply Companion</h1>
+            <p>Rapid guided application to your 9 best-matched jobs</p>
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-num" id="total">9</div>
+                    <div class="stat-label">Total Jobs</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-num" id="applied">0</div>
+                    <div class="stat-label">Applied</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-num" id="remaining">9</div>
+                    <div class="stat-label">Remaining</div>
+                </div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <div class="instructions">
+            <h2>How to Apply (takes ~90 seconds per job):</h2>
+            <ol>
+                <li>Click <strong>"Open LinkedIn"</strong> button below</li>
+                <li>LinkedIn page opens - click <strong>"Easy Apply"</strong> button</li>
+                <li>Copy cover letter from the card (click <strong>"Copy Cover Letter"</strong>)</li>
+                <li>Paste cover letter into the application form</li>
+                <li>Attach your resume (filename shown on card)</li>
+                <li>Review and click <strong>"Submit"</strong> on LinkedIn</li>
+                <li>Mark as applied by clicking the button</li>
+                <li>Repeat for next job!</li>
+            </ol>
+        </div>
+
+        <div class="jobs-grid" id="jobsGrid"></div>
+    </div>
+
+    <script>
+        const jobs = [{"company": "ButterflyMX", "title": "Senior Data Analyst", "url": "https://www.linkedin.com/jobs/view/4378389854/", "match_score": 62, "resume_variant": "tech_analytics", "cover_letter": "ButterflyMX is building the infrastructure that property managers and residents actually rely on daily \u2014 and scaling that product means the analytics underneath it has to be just as reliable as the hardware at the door. A Senior Data Analyst who can turn fragmented operational data into decisions, not just reports, is the difference between reactive and proactive growth.\n\nAt NAVSEA, I automated situational awareness reporting across 40+ SQL data models, eliminating 100+ hours of annual manual analysis and reducing maintenance delay days by 15% through root-cause pipelines built on Oracle Data Warehouse. I also integrated 35+ disparate data sources \u2014 maintenance records, inspection data, weapon systems status \u2014 into unified Tableau dashboards delivered directly to Navy flag-level leadership, cutting customer analysis effort by 80+ hours annually.\n\nI'd welcome a conversation about how that same approach \u2014 consolidating messy source data, automating the repetitive, and shipping dashboards that actually change decisions \u2014 translates to ButterflyMX's growth stage. My engineering foundation paired with hands-on analytics infrastructure experience means I close the gap between what the data says and what the business needs to do next."}, {"company": "Crowe", "title": "Advanced Analytics Developer", "url": "https://www.linkedin.com/jobs/view/4400673898/", "match_score": 62, "resume_variant": "tech_analytics", "cover_letter": "Crowe's positioning at the intersection of audit, tax, and advisory\u2014where data integrity and actionable analytics directly influence client decisions at scale\u2014is exactly where I want to apply what I've built at NAVSEA.\n\nOver the past several years, I automated situational awareness reporting across 40+ SQL data models, eliminating 100+ hours of annual manual analysis for the U.S. Navy and reducing maintenance delay days by 15% through root-cause pipelines built on Oracle Data Warehouse. I also consolidated 35+ disparate data sources\u2014spanning maintenance, modernization, and weapons systems\u2014into unified Tableau dashboards delivered directly to Navy flag-level leadership, scaling analytics infrastructure that previously required teams of analysts down to repeatable, automated workflows.\n\nI'd welcome a conversation about how that combination\u2014mechanical engineering rigor, production-grade SQL and Tableau development, and experience shipping analytics under high-stakes government accountability standards\u2014translates into durable value for Crowe's clients. I'm ready to move fast and build things that last."}, {"company": "County of Los Angeles", "title": "SENIOR DATA SCIENTIST", "url": "https://www.linkedin.com/jobs/view/4400908355/", "match_score": 62, "resume_variant": "defense_analytics", "cover_letter": "The County of Los Angeles serves over 10 million residents across departments ranging from public health to infrastructure \u2014 the scale of that data challenge, and the direct community impact of getting it right, is exactly the kind of problem I want to work on.\n\nAt NAVSEA, I automated situational awareness reporting across 40+ SQL data models and integrated 35+ disparate data sources \u2014 maintenance records, weapon systems, inspection data \u2014 into unified Tableau dashboards that reduced maintenance delay days by 15% and eliminated 100+ hours of manual analysis annually. That analytics infrastructure now supports executive-level decisions delivered directly to Navy leadership across multiple commands.\n\nI'd welcome a conversation about how that same approach \u2014 building scalable data pipelines, reducing friction between raw operational data and decision-ready insight \u2014 translates to the County's priorities. My mechanical engineering foundation combined with hands-on SQL and Tableau deployment at enterprise scale means I close the gap between technical build and operational outcome."}, {"company": "Booz Allen Hamilton", "title": "Data Scientist, Senior", "url": "https://www.linkedin.com/jobs/view/4370103765/", "match_score": 62, "resume_variant": "defense_analytics", "cover_letter": "Booz Allen's federal analytics practice sits at the intersection of defense data complexity and mission-critical decision-making \u2014 exactly the environment where I've spent the last several years turning fragmented Navy systems data into actionable intelligence for senior leadership.\n\nAt NAVSEA, I automated situational awareness reporting across 40+ SQL data models, eliminating 100+ hours of manual analyst work annually and reducing maintenance delay days by 15% through root-cause analysis and automated monitoring pipelines. I also integrated 35+ disparate data sources \u2014 maintenance, modernization, weapon systems, inspections \u2014 into unified Tableau dashboards delivered directly to TYCOM-level commanders, accelerating project upgrade timelines by over 25%.\n\nI'd welcome a conversation about how that combination \u2014 active Secret clearance, a mechanical engineering foundation, and a track record of shipping analytics infrastructure that scales across defense organizations \u2014 maps to what your team is building. I'm ready to contribute from day one."}, {"company": "Instacart", "title": "Senior Data Analyst", "url": "https://www.linkedin.com/jobs/view/4398328287/", "match_score": 62, "resume_variant": "tech_analytics", "cover_letter": "Instacart's core business challenge is operational clarity at scale \u2014 knowing which products, fulfillment paths, and shopper behaviors drive margin and retention across millions of daily transactions. Building analytics infrastructure that surfaces those signals quickly is exactly where I operate.\n\nAt NAVSEA, I automated situational awareness reporting across 40+ SQL data models, eliminating 100+ hours of manual analysis annually while integrating 35+ disparate data sources \u2014 maintenance records, weapon systems data, inspection results \u2014 into unified executive dashboards. That same pipeline work reduced maintenance delay days by 15% through automated root-cause monitoring, and accelerated project delivery by over 25% by standardizing how data moved from source to decision-maker.\n\nI'd welcome a conversation about how that combination \u2014 engineering rigor, SQL-driven pipeline architecture, and a track record of reducing analyst friction at the enterprise level \u2014 translates to Instacart's analytics needs. My background connecting operational data to executive decisions maps directly to the speed and clarity a marketplace business demands."}, {"company": "Deloitte", "title": "Technology Support Analyst II - Tax Transformation", "url": "https://www.linkedin.com/jobs/view/4400642592/", "match_score": 58, "resume_variant": "hybrid_me_data", "cover_letter": "Deloitte's Tax Transformation practice sits at an interesting intersection: enterprise-scale complexity that demands the kind of analytics infrastructure most tax functions have never had to build. Translating messy, siloed operational data into decision-ready intelligence is exactly where I've spent the last several years.\n\nAt NAVSEA, I consolidated 35+ disparate data sources \u2014 maintenance records, weapon systems data, inspection logs, modernization tracking \u2014 into unified Tableau dashboards backed by Oracle Data Warehouse, eliminating over 100 hours of manual analysis annually and reducing maintenance delay days by 15%. That same pipeline architecture accelerated project upgrade cycles by more than 25% by giving leadership a single, reliable view of program status instead of reconciling competing spreadsheets.\n\nI'd welcome a direct conversation about how that experience translates to Deloitte's transformation engagements. My mechanical engineering foundation combined with hands-on SQL automation and enterprise BI delivery means I close the gap between technical build and business outcome \u2014 without needing a translator on either side."}, {"company": "Inizio Engage", "title": "Decision Science Analyst", "url": "https://www.linkedin.com/jobs/view/4400653435/", "match_score": 58, "resume_variant": "tech_analytics", "cover_letter": "Inizio Engage sits at the intersection of behavioral science and commercial strategy \u2014 a combination that demands analysts who can translate messy, multi-source data into decisions that actually move the needle, not just decks that look good in a meeting.\n\nAt NAVSEA, I built and scaled analytics infrastructure that consolidated 35+ disparate data sources \u2014 maintenance records, weapon systems data, inspection logs \u2014 into unified Tableau dashboards used by Navy leadership across multiple TYCOMs. The automated SQL pipelines I shipped eliminated 100+ hours of manual analysis annually and reduced maintenance delay days by 15%, turning reactive reporting into a proactive decision tool at enterprise scale.\n\nMy mechanical engineering foundation gives me a systems-level instinct that pure analytics backgrounds often lack \u2014 I reverse-engineer problems before I model them. I'd welcome a direct conversation about how that combination translates to the Decision Science Analyst role at Inizio Engage."}, {"company": "ExecutivePlacements.com", "title": "Remote Senior IT Data Analyst", "url": "https://www.linkedin.com/jobs/view/4400683561/", "match_score": 57, "resume_variant": "tech_analytics", "cover_letter": "ExecutivePlacements.com connects senior technical talent with organizations that need more than a data analyst \u2014 they need someone who has already built the infrastructure others rely on. That focus on placing high-impact professionals makes this role a direct match for what I do.\n\nAt NAVSEA, I automated situational awareness reporting across 40+ SQL data models and integrated 35+ disparate data sources \u2014 maintenance records, weapon systems data, modernization tracking, and inspection logs \u2014 into unified Tableau dashboards that Navy leadership used to make operational decisions. That analytics infrastructure eliminated 100+ hours of manual analysis annually and reduced maintenance delay days by 15% through automated SQL monitoring pipelines, not one-time fixes.\n\nI'd welcome a conversation about how that combination \u2014 active Secret clearance, a mechanical engineering foundation, and a proven record of shipping production-grade data pipelines in high-stakes environments \u2014 translates directly to your clients' needs. Let's talk."}, {"company": "GE HealthCare", "title": "Associate Analytics Consultant", "url": "https://www.linkedin.com/jobs/view/4400909111/", "match_score": 57, "resume_variant": "hybrid_me_data", "cover_letter": "GE HealthCare's push to embed analytics deeper into clinical and operational decision-making \u2014 translating complex device and patient data into actionable intelligence \u2014 is exactly the infrastructure challenge I've spent the last several years solving at scale for the U.S. Navy.\n\nAt NAVSEA, I automated situational awareness reporting across 40+ SQL data models, eliminating 100+ analyst hours annually and reducing maintenance delay days by 15% through root-cause analysis and automated monitoring pipelines. I also integrated 35+ disparate data sources \u2014 maintenance records, inspections, weapon systems, modernization data \u2014 into unified executive dashboards delivered directly to Navy leadership, cutting customer analysis effort by 80+ hours per year. That same pattern of consolidating fragmented data into scalable analytics infrastructure translates directly to healthcare environments where speed and accuracy of insight carry real operational and clinical stakes.\n\nI'd welcome a conversation about how I can bring that same approach to GE HealthCare's analytics consulting work. My combination of mechanical engineering fundamentals, hands-on SQL and Tableau development, and a proven record delivering high-stakes dashboards to senior decision-makers gives me an uncommon ability to bridge technical complexity and strategic clarity for clients."}];
+        let startTime = Date.now();
+        let appliedJobs = new Set(JSON.parse(localStorage.getItem('appliedJobs') || '[]'));
+
+        setInterval(() => {
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const mins = Math.floor(elapsed / 60);
+            const secs = elapsed % 60;
+            document.getElementById('timer').textContent = mins + ':' + (secs < 10 ? '0' : '') + secs;
+        }, 1000);
+
+        const grid = document.getElementById('jobsGrid');
+        jobs.forEach((job, idx) => {
+            const jobId = job.company.replace(/[^a-z0-9]/gi, '').toLowerCase();
+            const isApplied = appliedJobs.has(jobId);
+
+            const card = document.createElement('div');
+            card.className = 'job-card' + (isApplied ? ' applied' : '');
+            card.innerHTML = `
+                <div class="job-header">
+                    <div class="job-number">${idx + 1}</div>
+                    <div class="job-company">${job.company}</div>
+                    <div class="job-title">${job.title}</div>
+                    <span class="job-score">Score: ${job.match_score}</span>
+                </div>
+                <div class="job-body">
+                    <div class="variant-badge">Resume: ${job.resume_variant}</div>
+                    <div class="cover-letter">${job.cover_letter}</div>
+                    <div class="button-group">
+                        <button class="btn btn-copy" onclick="copyCoverLetter(event)">Copy Letter</button>
+                        <button class="btn btn-apply ${isApplied ? 'applied' : ''}" onclick="applyJob('${job.url}', '${jobId}', this)" id="btn-${jobId}">
+                            ${isApplied ? 'Applied' : 'Open LinkedIn'}
+                        </button>
+                    </div>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+
+        function copyCoverLetter(event) {
+            const coverLetterDiv = event.target.parentElement.querySelector('.cover-letter');
+            const text = coverLetterDiv.textContent;
+            navigator.clipboard.writeText(text);
+            const notify = document.getElementById('notify');
+            notify.style.display = 'block';
+            setTimeout(() => notify.style.display = 'none', 2000);
+        }
+
+        function applyJob(url, jobId, btn) {
+            window.open(url, '_blank');
+            setTimeout(() => {
+                appliedJobs.add(jobId);
+                localStorage.setItem('appliedJobs', JSON.stringify([...appliedJobs]));
+                btn.textContent = 'Applied';
+                btn.classList.add('applied');
+                btn.parentElement.parentElement.parentElement.classList.add('applied');
+                updateProgress();
+            }, 500);
+        }
+
+        function updateProgress() {
+            const total = jobs.length;
+            const applied = appliedJobs.size;
+            document.getElementById('applied').textContent = applied;
+            document.getElementById('remaining').textContent = total - applied;
+            document.getElementById('progress').style.width = (applied / total * 100) + '%';
+        }
+
+        updateProgress();
+    </script>
+</body>
+</html>

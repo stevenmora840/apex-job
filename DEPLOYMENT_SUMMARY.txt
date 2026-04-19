@@ -1,0 +1,307 @@
+================================================================================
+APEX JOB - HOSTINGER VPS DEPLOYMENT PACKAGE
+================================================================================
+
+PROJECT READY FOR PRODUCTION DEPLOYMENT
+
+================================================================================
+FILES CREATED FOR VPS DEPLOYMENT
+================================================================================
+
+Documentation:
+  - DEPLOYMENT.md              Full manual deployment guide (20+ steps)
+  - VPS_QUICK_START.md         5-minute quick start guide
+  - DEPLOYMENT_CHECKLIST.md    Pre/post deployment checklist
+
+Automation:
+  - deploy.sh                  One-click deployment script (automated)
+  - .env.example               Configuration template
+
+System Configuration:
+  - systemd/apex-api.service       API service (auto-start)
+  - systemd/apex-scheduler.service Scheduler service (auto-start)
+  - nginx/apex-job.conf            Nginx reverse proxy config
+
+================================================================================
+QUICK START (15 minutes)
+================================================================================
+
+1. Get Hostinger VPS IP address
+
+2. SSH into VPS:
+   ssh root@your-vps-ip
+
+3. Run automated deployment:
+   cd /tmp
+   wget https://raw.githubusercontent.com/YOUR-USERNAME/apex-job/main/deploy.sh
+   bash deploy.sh
+
+4. Configure credentials:
+   nano /opt/apex-job/.env
+
+   Add:
+   - ANTHROPIC_API_KEY (from Claude API dashboard)
+   - LINKEDIN_EMAIL (your LinkedIn email)
+   - LINKEDIN_PASSWORD (your LinkedIn password)
+
+5. Access dashboard:
+   http://your-vps-ip:8000
+
+================================================================================
+WHAT'S AUTOMATED
+================================================================================
+
+The deploy.sh script handles:
+
+System Setup:
+  - Update packages (apt update/upgrade)
+  - Install Python 3.11 and dependencies
+  - Install Nginx, git, build tools
+
+Application Setup:
+  - Clone repository from GitHub
+  - Create Python virtual environment
+  - Install all Python packages
+  - Install Playwright browsers
+
+Database:
+  - Initialize SQLite database with schema
+
+Services:
+  - Create systemd service files for auto-start
+  - Enable services to start on VPS reboot
+  - Start API and Scheduler services
+
+Web Server:
+  - Configure Nginx reverse proxy
+  - Setup logging
+  - Ready for SSL/TLS
+
+Permissions:
+  - Create 'apex' application user
+  - Set correct file permissions
+  - Configure directories
+
+================================================================================
+DEPLOYMENT OPTIONS
+================================================================================
+
+OPTION 1: ONE-CLICK DEPLOY (Recommended)
+  - Fully automated script handles everything
+  - Time: 15-20 minutes total
+  - Best for: Most users
+
+OPTION 2: QUICK START
+  - Follow VPS_QUICK_START.md
+  - Time: 5-10 minutes
+  - Best for: Experienced users
+
+OPTION 3: MANUAL DEPLOYMENT
+  - Follow DEPLOYMENT.md step-by-step
+  - Time: 30+ minutes
+  - Best for: Learning the system
+
+================================================================================
+PRE-DEPLOYMENT CHECKLIST
+================================================================================
+
+Required before deploying:
+
+[ ] GitHub Repository
+    - Code pushed to GitHub
+    - Get repository URL
+
+[ ] Claude API Key
+    - Get from https://console.anthropic.com/
+    - Need for: ANTHROPIC_API_KEY
+
+[ ] LinkedIn Credentials
+    - Email and password for LinkedIn account
+    - May need to enable app access
+
+[ ] Hostinger VPS
+    - Ubuntu 22.04 LTS
+    - 2GB+ RAM recommended
+    - Root SSH access enabled
+    - IP address available
+
+[ ] Domain (Optional)
+    - Not required initially
+    - Can use IP address: http://your-vps-ip:8000
+    - Add domain later for HTTPS
+
+================================================================================
+AFTER DEPLOYMENT
+================================================================================
+
+Access Points:
+
+1. Web Dashboard:
+   http://your-vps-ip:8000
+   - Manage jobs
+   - View scores
+   - Track applications
+
+2. API Documentation:
+   http://your-vps-ip:8000/docs
+   - Interactive API explorer
+
+3. CLI Commands:
+   ssh root@your-vps-ip
+   cd /opt/apex-job
+   source venv/bin/activate
+
+   python main.py discover       # Search for jobs
+   python main.py match          # Score jobs
+   python main.py apply          # Apply to jobs
+   python main.py status         # View stats
+
+4. Monitor Services:
+   systemctl status apex-api
+   journalctl -u apex-api -f     # View logs
+   htop                          # System resources
+
+================================================================================
+FILE STRUCTURE ON VPS
+================================================================================
+
+/opt/apex-job/
+├── venv/                    Virtual environment
+├── apex/                    Application source
+├── config/                  Configuration files
+├── data/
+│   ├── apex_job.db         SQLite database
+│   ├── logs/               Application logs
+│   └── resumes/            Resume PDFs
+├── systemd/                Service configuration
+├── nginx/                  Nginx configuration
+├── .env                    Environment variables (created during setup)
+├── main.py                 CLI entry point
+└── requirements.txt        Python dependencies
+
+================================================================================
+ENVIRONMENT VARIABLES
+================================================================================
+
+Essential (.env file):
+
+ANTHROPIC_API_KEY=sk-ant-api03-your-key
+LINKEDIN_EMAIL=your-email@gmail.com
+LINKEDIN_PASSWORD=your-password
+DATABASE_URL=sqlite:///data/apex_job.db
+APP_ENV=production
+LOG_LEVEL=INFO
+
+================================================================================
+DEPLOYMENT TIMELINE
+================================================================================
+
+Activity                          Time
+-----------------------------------
+Prepare GitHub                    5 min
+SSH to VPS                        1 min
+Run deploy.sh (automated)         10 min
+Configure .env                    2 min
+Verify services                   1 min
+Optional: Setup domain/SSL        5 min
+                                -------
+TOTAL                           20-25 min
+
+================================================================================
+WHAT YOU GET
+================================================================================
+
+Core Features:
+  - Job discovery (6 sources: LinkedIn, Indeed, etc.)
+  - AI-powered job matching and scoring
+  - Automated cover letter generation
+  - Resume management (3 variants)
+  - Application tracking
+  - Email notifications
+  - Google Calendar integration (optional)
+
+Dashboard Features:
+  - Real-time job pipeline view
+  - Score filtering and sorting
+  - Application status tracking
+  - Interview prep materials
+  - Follow-up scheduling
+  - Performance analytics
+
+Background Services:
+  - Auto-discovery scheduler
+  - Job scoring engine
+  - Email notification system
+  - Follow-up automation
+
+================================================================================
+PRODUCTION RECOMMENDATIONS
+================================================================================
+
+Security:
+  - Change SSH port (not 22)
+  - Setup firewall (ufw)
+  - Use SSH keys (disable password)
+  - Enable fail2ban
+  - Keep system updated
+
+Backups:
+  - Enable daily backups
+  - Test restore procedure
+  - Store off-site
+
+Monitoring:
+  - Setup error alerting
+  - Monitor disk/memory
+  - Monitor API response times
+  - Setup log rotation
+
+Database:
+  - Consider PostgreSQL for production
+  - Enable automated backups
+  - Monitor database size
+
+Performance:
+  - Add Redis caching (optional)
+  - Setup rate limiting
+  - Monitor uptime
+  - Setup CDN (optional)
+
+================================================================================
+SUPPORT & DOCS
+================================================================================
+
+After deployment, for help:
+
+1. Check logs:
+   journalctl -u apex-api -f
+
+2. Read full guide:
+   cat /opt/apex-job/DEPLOYMENT.md
+
+3. Check status:
+   systemctl status apex-api
+   systemctl status apex-scheduler
+
+External Help:
+  - Hostinger Support: https://support.hostinger.com/
+  - Ubuntu Docs: https://ubuntu.com/
+  - FastAPI: https://fastapi.tiangolo.com/
+
+================================================================================
+NEXT STEPS
+================================================================================
+
+1. Verify you have all pre-deployment items
+2. SSH into Hostinger VPS
+3. Download and run deploy.sh
+4. Configure .env with your credentials
+5. Access dashboard at http://your-vps-ip:8000
+6. Start discovering and applying to jobs
+
+================================================================================
+SYSTEM READY FOR VPS DEPLOYMENT
+================================================================================
+
+All files prepared and documented.
+Ready to deploy to Hostinger.

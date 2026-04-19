@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>APEX Job — Steven Mora</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+  .tab-active { border-bottom: 2px solid #3B82F6; color: #3B82F6; }
+  .score-high  { background: #D1FAE5; color: #065F46; }
+  .score-mid   { background: #FEF3C7; color: #92400E; }
+  .score-low   { background: #FEE2E2; color: #991B1B; }
+  .status-applied    { background: #DBEAFE; color: #1E40AF; }
+  .status-responded  { background: #D1FAE5; color: #065F46; }
+  .status-interview  { background: #EDE9FE; color: #5B21B6; }
+  .status-offer      { background: #FEF3C7; color: #92400E; }
+  .status-rejected   { background: #FEE2E2; color: #991B1B; }
+  .status-queued     { background: #F3F4F6; color: #374151; }
+  .toggle-pill { transition: background 0.2s; }
+  .modal-bg { background: rgba(0,0,0,0.5); }
+  .pulse-dot { animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+</style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800">
+
+<!-- ── Header ────────────────────────────────────────────────────────────── -->
+<header class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between sticky top-0 z-40 shadow-sm">
+  <div class="flex items-center gap-3">
+    <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-sm">AJ</div>
+    <div>
+      <h1 class="font-semibold text-slate-900 leading-tight">APEX Job</h1>
+      <p class="text-xs text-slate-500">Steven Mora · Secret Clearance Active</p>
+    </div>
+  </div>
+
+  <!-- Auto-Mode Toggle -->
+  <div class="flex items-center gap-4">
+    <div id="last-run-label" class="text-xs text-slate-400"></div>
+    <div class="flex items-center gap-2 bg-slate-100 rounded-xl px-4 py-2">
+      <span class="text-xs font-medium text-slate-600">SEMI-AUTO</span>
+      <button id="auto-toggle" onclick="toggleAutoMode()"
+        class="relative w-12 h-6 rounded-full toggle-pill bg-slate-300 focus:outline-none">
+        <span id="toggle-knob"
+          class="absolute top-1 left-1 w-4 h-4 bg-white rounded-full shadow transition-transform duration-200"></span>
+      </button>
+      <span class="text-xs font-medium text-slate-600">FULL AUTO</span>
+    </div>
+    <button onclick="triggerDiscover()"
+      class="text-xs bg-blue-600 text-white px-3 py-2 rounded-lg hover:bg-blue-700 transition">
+      &#9654; Run Discovery
+    </button>
+  </div>
+</header>
+
+<!-- ── Stats Bar ─────────────────────────────────────────────────────────── -->
+<div id="stats-bar" class="bg-white border-b border-slate-100 px-6 py-3 flex gap-6 overflow-x-auto">
+  <div class="stat-card text-center min-w-max">
+    <div id="stat-applied" class="text-2xl font-bold text-slate-900">—</div>
+    <div class="text-xs text-slate-500 mt-0.5">Applied</div>
+  </div>
+  <div class="w-px bg-slate-100"></div>
+  <div class="stat-card text-center min-w-max">
+    <div id="stat-responded" class="text-2xl font-bold text-emerald-600">—</div>
+    <div class="text-xs text-slate-500 mt-0.5">Responded</div>
+  </div>
+  <div class="w-px bg-slate-100"></div>
+  <div class="stat-card text-center min-w-max">
+    <div id="stat-rr" class="text-2xl font-bold text-blue-600">—%</div>
+    <div class="text-xs text-slate-500 mt-0.5">Response Rate</div>
+  </div>
+  <div class="w-px bg-slate-100"></div>
+  <div class="stat-card text-center min-w-max">
+    <div id="stat-interview" class="text-2xl font-bold text-violet-600">—</div>
+    <div class="text-xs text-slate-500 mt-0.5">Interviews</div>
+  </div>
+  <div class="w-px bg-slate-100"></div>
+  <div class="stat-card text-center min-w-max">
+    <div id="stat-offer" class="text-2xl font-bold text-amber-600">—</div>
+    <div class="text-xs text-slate-500 mt-0.5">Offers</div>
+  </div>
+  <div class="w-px bg-slate-100"></div>
+  <div class="stat-card text-center min-w-max">
+    <div id="stat-queue" class="text-2xl font-bold text-slate-700">—</div>
+    <div class="text-xs text-slate-500 mt-0.5">In Queue</div>
+  </div>
+</div>
+
+<!-- ── Tabs ───────────────────────────────────────────────────────────────── -->
+<nav class="bg-white border-b border-slate-200 px-6 flex gap-6">
+  <button onclick="switchTab('queue')" id="tab-queue"
+    class="tab py-3 text-sm font-medium text-slate-500 border-b-2 border-transparent transition tab-active">
+    Review Queue
+  </button>
+  <button onclick="switchTab('pipeline')" id="tab-pipeline"
+    class="tab py-3 text-sm font-medium text-slate-500 border-b-2 border-transparent transition">
+    Pipeline
+  </button>
+  <button onclick="switchTab('performance')" id="tab-performance"
+    class="tab py-3 text-sm font-medium text-slate-500 border-b-2 border-transparent transition">
+    Performance Tracker
+  </button>
+  <button onclick="switchTab('settings')" id="tab-settings"
+    class="tab py-3 text-sm font-medium text-slate-500 border-b-2 border-transparent transition">
+    Settings
+  </button>
+</nav>
+
+<!-- ── Main Content ───────────────────────────────────────────────────────── -->
+<main class="px-6 py-6 max-w-7xl mx-auto">
+
+  <!-- Queue Tab -->
+  <div id="pane-queue">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-semibold text-slate-800">
+        Review Queue <span id="queue-count" class="text-sm font-normal text-slate-400 ml-1"></span>
+      </h2>
+      <div class="flex gap-2">
+        <button onclick="matchJobs()" class="text-xs border border-slate-200 text-slate-600 px-3 py-2 rounded-lg hover:bg-slate-50">
+          &#9881; Score Unmatched
+        </button>
+        <button onclick="approveAll()" class="text-xs bg-emerald-600 text-white px-3 py-2 rounded-lg hover:bg-emerald-700">
+          &#10003; Approve All 88+
+        </button>
+      </div>
+    </div>
+    <div id="queue-list" class="space-y-3">
+      <div class="text-center py-12 text-slate-400">Loading queue...</div>
+    </div>
+  </div>
+
+  <!-- Pipeline Tab -->
+  <div id="pane-pipeline" class="hidden">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-semibold text-slate-800">Application Pipeline</h2>
+      <select id="pipeline-filter" onchange="loadPipeline()"
+        class="text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white">
+        <option value="">All Statuses</option>
+        <option value="applied">Applied</option>
+        <option value="responded">Responded</option>
+        <option value="interview">Interview</option>
+        <option value="offer">Offer</option>
+        <option value="rejected">Rejected</option>
+      </select>
+    </div>
+    <div id="pipeline-list" class="space-y-2">
+      <div class="text-center py-12 text-slate-400">Loading pipeline...</div>
+    </div>
+  </div>
+
+  <!-- Performance Tab -->
+  <div id="pane-performance" class="hidden">
+    <h2 class="text-lg font-semibold text-slate-800 mb-5">Performance Tracker</h2>
+
+    <!-- Funnel -->
+    <div class="bg-white rounded-xl border border-slate-200 p-5 mb-5">
+      <h3 class="text-sm font-semibold text-slate-700 mb-4">Application Funnel</h3>
+      <div id="funnel" class="flex items-end gap-2 h-32"></div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+      <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <h3 class="text-sm font-semibold text-slate-700 mb-4">Response Rate by Source</h3>
+        <canvas id="chart-source" height="200"></canvas>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <h3 class="text-sm font-semibold text-slate-700 mb-4">Response Rate by Role Type</h3>
+        <canvas id="chart-role" height="200"></canvas>
+      </div>
+    </div>
+
+    <!-- Applications Over Time + Skill Gaps -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <h3 class="text-sm font-semibold text-slate-700 mb-4">Applications Over Time (30 days)</h3>
+        <canvas id="chart-timeline" height="200"></canvas>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <h3 class="text-sm font-semibold text-slate-700 mb-1">Skill Gap Report</h3>
+        <p class="text-xs text-slate-400 mb-4">Skills missing in jobs scored 60–74 (stretch roles)</p>
+        <div id="skill-gaps" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Tab -->
+  <div id="pane-settings" class="hidden">
+    <h2 class="text-lg font-semibold text-slate-800 mb-5">Settings</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+      <!-- Thresholds -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <h3 class="text-sm font-semibold text-slate-700 mb-4">Scoring Thresholds</h3>
+        <div class="space-y-4">
+          <div>
+            <label class="text-xs text-slate-500 block mb-1">Auto-Apply Threshold (Full Auto mode)</label>
+            <input id="set-auto-threshold" type="number" min="50" max="100"
+              class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm" value="88" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-500 block mb-1">Review Queue Threshold</label>
+            <input id="set-review-threshold" type="number" min="50" max="100"
+              class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm" value="72" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-500 block mb-1">Max Applications per Day</label>
+            <input id="set-max-apps" type="number" min="1" max="50"
+              class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm" value="20" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Sources -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <h3 class="text-sm font-semibold text-slate-700 mb-4">Discovery Sources</h3>
+        <div class="space-y-3" id="source-toggles">
+          <!-- populated by JS -->
+        </div>
+      </div>
+
+      <!-- Save Button -->
+      <div class="md:col-span-2">
+        <button onclick="saveSettings()"
+          class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 text-sm font-medium">
+          Save Settings
+        </button>
+        <span id="settings-saved" class="ml-3 text-xs text-emerald-600 hidden">&#10003; Saved</span>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ── Cover Letter Edit Modal ───────────────────────────────────────────── -->
+<div id="modal-cl" class="fixed inset-0 modal-bg z-50 hidden flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-screen overflow-y-auto">
+    <div class="flex items-center justify-between p-5 border-b border-slate-100">
+      <h3 class="font-semibold text-slate-800">Cover Letter</h3>
+      <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+    </div>
+    <div class="p-5">
+      <div id="modal-job-info" class="text-sm text-slate-500 mb-3"></div>
+      <div id="modal-cl-loading" class="text-center py-8 text-slate-400 hidden">
+        <div class="pulse-dot inline-block w-2 h-2 bg-blue-400 rounded-full mr-1"></div>
+        Generating cover letter...
+      </div>
+      <textarea id="modal-cl-text" rows="14"
+        class="w-full border border-slate-200 rounded-lg px-4 py-3 text-sm font-mono leading-relaxed resize-y focus:outline-none focus:ring-2 focus:ring-blue-500"
+        placeholder="Cover letter will appear here..."></textarea>
+    </div>
+    <div class="flex gap-3 justify-end p-5 border-t border-slate-100">
+      <button onclick="closeModal()" class="text-sm text-slate-500 px-4 py-2 rounded-lg hover:bg-slate-50">Cancel</button>
+      <button id="modal-approve-btn" onclick="approveWithLetter()"
+        class="text-sm bg-emerald-600 text-white px-5 py-2 rounded-lg hover:bg-emerald-700 font-medium">
+        &#10003; Approve & Apply
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Toast ──────────────────────────────────────────────────────────────── -->
+<div id="toast" class="fixed bottom-6 right-6 hidden z-50">
+  <div id="toast-inner" class="bg-slate-800 text-white text-sm px-4 py-3 rounded-xl shadow-lg max-w-sm"></div>
+</div>
+
+<script>
+// ── State ─────────────────────────────────────────────────────────────────
+let currentTab = 'queue';
+let autoMode = false;
+let modalJobId = null;
+let chartSource = null, chartRole = null, chartTimeline = null;
+
+// ── Init ──────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  loadStats();
+  loadQueue();
+  loadSettings();
+  setInterval(loadStats, 30000);
+});
+
+// ── Tab Switching ─────────────────────────────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => {
+    t.classList.remove('tab-active');
+    t.classList.add('text-slate-500');
+  });
+  document.getElementById(`tab-${tab}`).classList.add('tab-active');
+
+  ['queue','pipeline','performance','settings'].forEach(p => {
+    document.getElementById(`pane-${p}`).classList.add('hidden');
+  });
+  document.getElementById(`pane-${tab}`).classList.remove('hidden');
+  currentTab = tab;
+
+  if (tab === 'pipeline') loadPipeline();
+  if (tab === 'performance') loadPerformance();
+  if (tab === 'settings') loadSettings();
+}
+
+// ── Stats Bar ─────────────────────────────────────────────────────────────
+async function loadStats() {
+  try {
+    const data = await api('/api/stats');
+    document.getElementById('stat-applied').textContent = data.total_applied ?? 0;
+    document.getElementById('stat-responded').textContent = data.total_responded ?? 0;
+    document.getElementById('stat-rr').textContent = (data.response_rate ?? 0) + '%';
+    document.getElementById('stat-interview').textContent = data.total_interview ?? 0;
+    document.getElementById('stat-offer').textContent = data.total_offer ?? 0;
+  } catch(e) {}
+}
+
+// ── Queue ─────────────────────────────────────────────────────────────────
+async function loadQueue() {
+  const res = await api('/api/queue');
+  const jobs = res.jobs || [];
+  document.getElementById('queue-count').textContent = `(${jobs.length})`;
+  document.getElementById('stat-queue').textContent = jobs.length;
+
+  const el = document.getElementById('queue-list');
+  if (jobs.length === 0) {
+    el.innerHTML = `<div class="text-center py-16 text-slate-400">
+      <div class="text-4xl mb-3">&#10003;</div>
+      <div class="font-medium">Queue is empty</div>
+      <div class="text-sm mt-1">Run Discovery to find new jobs</div>
+    </div>`;
+    return;
+  }
+  el.innerHTML = jobs.map(j => jobCard(j)).join('');
+}
+
+function jobCard(j) {
+  const scoreClass = j.match_score >= 88 ? 'score-high' : j.match_score >= 72 ? 'score-mid' : 'score-low';
+  const strengths = (j.strengths || []).slice(0, 3).map(s =>
+    `<span class="inline-flex items-center gap-1 text-xs bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full">&#10003; ${escHtml(s)}</span>`
+  ).join('');
+  const gaps = (j.gaps || []).slice(0, 2).map(g =>
+    `<span class="inline-flex items-center gap-1 text-xs bg-red-50 text-red-600 px-2 py-0.5 rounded-full">&#9888; ${escHtml(g)}</span>`
+  ).join('');
+  const clearanceBadge = j.requires_clearance
+    ? `<span class="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-medium">Secret Required</span>`
+    : '';
+  const remoteBadge = j.remote
+    ? `<span class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">Remote</span>`
+    : '';
+  const salaryText = j.salary_text
+    ? `<span class="text-xs text-slate-500">${escHtml(j.salary_text)}</span>`
+    : '';
+
+  return `
+  <div class="bg-white rounded-xl border border-slate-200 p-5 hover:border-blue-200 transition" id="job-${j.id}">
+    <div class="flex items-start justify-between gap-4">
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-2 flex-wrap mb-1">
+          <span class="text-xs font-bold px-2 py-0.5 rounded-full ${scoreClass}">${j.match_score}/100</span>
+          ${clearanceBadge}
+          ${remoteBadge}
+          <span class="text-xs text-slate-400">${escHtml(j.source || '')}</span>
+        </div>
+        <h3 class="font-semibold text-slate-900 text-base leading-tight">${escHtml(j.title)}</h3>
+        <p class="text-sm text-slate-500 mt-0.5">${escHtml(j.company)} &middot; ${escHtml(j.location || 'Location N/A')}</p>
+        ${salaryText ? `<p class="mt-1">${salaryText}</p>` : ''}
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">${escHtml(j.match_rationale || '')}</p>
+        <div class="flex flex-wrap gap-1.5 mt-2">${strengths}${gaps}</div>
+      </div>
+      <div class="flex flex-col gap-2 shrink-0">
+        <button onclick="openCoverLetterModal('${j.id}')"
+          class="text-xs bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700 font-medium whitespace-nowrap">
+          &#10003; Approve
+        </button>
+        <button onclick="quickApprove('${j.id}')"
+          class="text-xs border border-slate-200 text-slate-600 px-4 py-2 rounded-lg hover:bg-slate-50 whitespace-nowrap">
+          &#9889; Quick Apply
+        </button>
+        <button onclick="skipJob('${j.id}')"
+          class="text-xs text-slate-400 hover:text-red-500 px-4 py-2 whitespace-nowrap">
+          Skip
+        </button>
+      </div>
+    </div>
+    ${j.url ? `<a href="${j.url}" target="_blank" class="text-xs text-blue-500 hover:underline mt-2 block truncate">${j.url}</a>` : ''}
+  </div>`;
+}
+
+async function skipJob(id) {
+  await api(`/api/queue/${id}/skip`, 'POST');
+  document.getElementById(`job-${id}`)?.remove();
+  const remaining = document.querySelectorAll('[id^="job-"]').length;
+  document.getElementById('queue-count').textContent = `(${remaining})`;
+  document.getElementById('stat-queue').textContent = remaining;
+  toast('Skipped');
+}
+
+async function quickApprove(id) {
+  const res = await api(`/api/queue/${id}/approve`, 'POST', {});
+  document.getElementById(`job-${id}`)?.remove();
+  const remaining = document.querySelectorAll('[id^="job-"]').length;
+  document.getElementById('queue-count').textContent = `(${remaining})`;
+  if (res.manual_required) {
+    toast('Manual apply required — URL copied to clipboard', 'warn');
+  } else {
+    toast('Applied successfully!', 'success');
+  }
+  loadStats();
+}
+
+async function approveAll() {
+  const res = await api('/api/queue/approve-all', 'POST');
+  toast(`Applied: ${res.applied}, Manual needed: ${res.manual_required}`, 'success');
+  loadQueue();
+  loadStats();
+}
+
+// ── Cover Letter Modal ────────────────────────────────────────────────────
+async function openCoverLetterModal(jobId) {
+  modalJobId = jobId;
+  document.getElementById('modal-cl').classList.remove('hidden');
+  document.getElementById('modal-cl-text').value = '';
+  document.getElementById('modal-cl-loading').classList.remove('hidden');
+
+  // Get job info for label
+  const queueData = await api('/api/queue');
+  const job = (queueData.jobs || []).find(j => j.id === jobId);
+  if (job) {
+    document.getElementById('modal-job-info').textContent =
+      `${job.title} @ ${job.company} · ${job.match_score}/100`;
+  }
+
+  try {
+    const res = await api(`/api/jobs/${jobId}/cover-letter`, 'POST');
+    document.getElementById('modal-cl-loading').classList.add('hidden');
+    document.getElementById('modal-cl-text').value = res.cover_letter || '';
+  } catch(e) {
+    document.getElementById('modal-cl-loading').classList.add('hidden');
+    document.getElementById('modal-cl-text').value = 'Cover letter generation failed. Write one manually.';
+  }
+}
+
+function closeModal() {
+  document.getElementById('modal-cl').classList.add('hidden');
+  modalJobId = null;
+}
+
+async function approveWithLetter() {
+  if (!modalJobId) return;
+  const cl = document.getElementById('modal-cl-text').value;
+  const res = await api(`/api/queue/${modalJobId}/approve`, 'POST', { cover_letter: cl });
+  closeModal();
+  document.getElementById(`job-${modalJobId}`)?.remove();
+  if (res.manual_required) {
+    toast('Manual apply — open job URL', 'warn');
+  } else {
+    toast('Application submitted!', 'success');
+  }
+  loadStats();
+}
+
+// ── Pipeline ──────────────────────────────────────────────────────────────
+async function loadPipeline() {
+  const status = document.getElementById('pipeline-filter')?.value || '';
+  const res = await api(`/api/pipeline${status ? '?status=' + status : ''}`);
+  const jobs = res.jobs || [];
+  const el = document.getElementById('pipeline-list');
+  if (jobs.length === 0) {
+    el.innerHTML = `<div class="text-center py-12 text-slate-400">No applications yet</div>`;
+    return;
+  }
+  el.innerHTML = jobs.map(j => pipelineRow(j)).join('');
+}
+
+function pipelineRow(j) {
+  const statusClass = `status-${j.status}` in {} ? '' : `status-${j.status}`;
+  const badges = {
+    applied: 'bg-blue-100 text-blue-700',
+    responded: 'bg-emerald-100 text-emerald-700',
+    interview: 'bg-violet-100 text-violet-700',
+    offer: 'bg-amber-100 text-amber-700',
+    rejected: 'bg-red-100 text-red-600',
+    queued: 'bg-slate-100 text-slate-600',
+  };
+  const badge = badges[j.status] || 'bg-slate-100 text-slate-600';
+  const date = j.applied_at ? new Date(j.applied_at).toLocaleDateString() : '—';
+
+  return `
+  <div class="bg-white rounded-xl border border-slate-200 px-5 py-4 flex items-center gap-4">
+    <div class="flex-1 min-w-0">
+      <div class="flex items-center gap-2 mb-0.5">
+        <span class="text-xs font-medium px-2 py-0.5 rounded-full ${badge}">${j.status}</span>
+        ${j.match_score ? `<span class="text-xs text-slate-400">${j.match_score}/100</span>` : ''}
+      </div>
+      <p class="font-medium text-slate-900 truncate">${escHtml(j.title)}</p>
+      <p class="text-sm text-slate-500">${escHtml(j.company)} &middot; ${escHtml(j.location || '')}</p>
+    </div>
+    <div class="text-xs text-slate-400 shrink-0">${date}</div>
+    <select onchange="updateStatus('${j.id}', this.value)"
+      class="text-xs border border-slate-200 rounded-lg px-2 py-1.5 bg-white shrink-0">
+      <option value="">Move to...</option>
+      <option value="responded">Responded</option>
+      <option value="interview">Interview</option>
+      <option value="offer">Offer</option>
+      <option value="rejected">Rejected</option>
+    </select>
+    ${j.url ? `<a href="${j.url}" target="_blank" class="text-xs text-blue-500 hover:underline shrink-0">View</a>` : ''}
+  </div>`;
+}
+
+async function updateStatus(jobId, status) {
+  if (!status) return;
+  await api(`/api/pipeline/${jobId}/status`, 'POST', { status });
+  toast(`Status updated → ${status}`, 'success');
+  loadPipeline();
+  loadStats();
+}
+
+// ── Performance ───────────────────────────────────────────────────────────
+async function loadPerformance() {
+  const data = await api('/api/stats');
+  renderFunnel(data);
+  renderSourceChart(data);
+  renderRoleChart(data);
+  renderTimelineChart(data);
+  renderSkillGaps(data);
+}
+
+function renderFunnel(data) {
+  const stages = [
+    { label: 'Discovered', value: data.total_discovered || 0, color: '#CBD5E1' },
+    { label: 'Matched', value: data.total_matched || 0, color: '#93C5FD' },
+    { label: 'Applied', value: data.total_applied || 0, color: '#3B82F6' },
+    { label: 'Responded', value: data.total_responded || 0, color: '#10B981' },
+    { label: 'Interview', value: data.total_interview || 0, color: '#8B5CF6' },
+    { label: 'Offer', value: data.total_offer || 0, color: '#F59E0B' },
+  ];
+  const max = stages[0].value || 1;
+  const el = document.getElementById('funnel');
+  el.innerHTML = stages.map(s => `
+    <div class="flex flex-col items-center gap-1 flex-1">
+      <div class="text-xs font-semibold text-slate-700">${s.value}</div>
+      <div class="w-full rounded-t" style="height:${Math.max(8, (s.value/max)*100)}px; background:${s.color}"></div>
+      <div class="text-xs text-slate-500 text-center">${s.label}</div>
+    </div>
+  `).join('');
+}
+
+function renderSourceChart(data) {
+  const sources = (data.by_source || []).filter(s => s.applied > 0);
+  if (chartSource) chartSource.destroy();
+  chartSource = new Chart(document.getElementById('chart-source'), {
+    type: 'bar',
+    data: {
+      labels: sources.map(s => s.source),
+      datasets: [{
+        label: 'Response Rate %',
+        data: sources.map(s => s.applied > 0 ? Math.round(s.responded/s.applied*100) : 0),
+        backgroundColor: '#3B82F6',
+        borderRadius: 4,
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } }
+      }
+    }
+  });
+}
+
+function renderRoleChart(data) {
+  const roles = (data.by_role || []).filter(r => r.applied > 0);
+  if (chartRole) chartRole.destroy();
+  chartRole = new Chart(document.getElementById('chart-role'), {
+    type: 'bar',
+    data: {
+      labels: roles.map(r => r.role_type),
+      datasets: [{
+        label: 'Response Rate %',
+        data: roles.map(r => r.applied > 0 ? Math.round(r.responded/r.applied*100) : 0),
+        backgroundColor: '#10B981',
+        borderRadius: 4,
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } },
+        x: { ticks: { maxRotation: 30 } }
+      }
+    }
+  });
+}
+
+function renderTimelineChart(data) {
+  const days = (data.daily_applications || []).slice().reverse();
+  if (chartTimeline) chartTimeline.destroy();
+  chartTimeline = new Chart(document.getElementById('chart-timeline'), {
+    type: 'line',
+    data: {
+      labels: days.map(d => d.day),
+      datasets: [{
+        label: 'Applications',
+        data: days.map(d => d.count),
+        borderColor: '#6366F1',
+        backgroundColor: 'rgba(99,102,241,0.08)',
+        fill: true,
+        tension: 0.4,
+        pointRadius: 3,
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+}
+
+function renderSkillGaps(data) {
+  const gaps = data.skill_gaps || [];
+  const max = gaps[0]?.count || 1;
+  const el = document.getElementById('skill-gaps');
+  if (gaps.length === 0) {
+    el.innerHTML = `<p class="text-sm text-slate-400">No stretch roles analyzed yet.</p>`;
+    return;
+  }
+  el.innerHTML = gaps.map(g => `
+    <div class="flex items-center gap-3">
+      <span class="text-xs text-slate-600 w-28 shrink-0 truncate">${escHtml(g.skill)}</span>
+      <div class="flex-1 bg-slate-100 rounded-full h-2">
+        <div class="bg-amber-400 h-2 rounded-full" style="width:${Math.round(g.count/max*100)}%"></div>
+      </div>
+      <span class="text-xs text-slate-400 w-8 text-right">${g.count}</span>
+    </div>
+  `).join('');
+}
+
+// ── Settings ──────────────────────────────────────────────────────────────
+async function loadSettings() {
+  const settings = await api('/api/settings');
+  document.getElementById('set-auto-threshold').value = settings['system.auto_apply_threshold'] ?? 88;
+  document.getElementById('set-review-threshold').value = settings['system.review_threshold'] ?? 72;
+  document.getElementById('set-max-apps').value = settings['system.max_applications_per_day'] ?? 20;
+
+  // Auto mode toggle
+  autoMode = settings['system.auto_mode'] ?? false;
+  updateToggleUI();
+
+  // Source toggles
+  const sources = [
+    { key: 'sources.indeed', label: 'Indeed (RSS)' },
+    { key: 'sources.usajobs', label: 'USAJOBS (Federal)' },
+    { key: 'sources.clearance_jobs', label: 'ClearanceJobs.com' },
+    { key: 'sources.linkedin', label: 'LinkedIn Jobs' },
+    { key: 'sources.wellfound', label: 'Wellfound (Startups)' },
+    { key: 'sources.direct_careers', label: 'Direct Career Pages' },
+  ];
+  document.getElementById('source-toggles').innerHTML = sources.map(s => `
+    <label class="flex items-center justify-between cursor-pointer">
+      <span class="text-sm text-slate-700">${s.label}</span>
+      <input type="checkbox" class="source-check" data-key="${s.key}"
+        ${settings[s.key] !== false ? 'checked' : ''}
+        class="w-4 h-4 rounded text-blue-600" />
+    </label>
+  `).join('');
+}
+
+async function saveSettings() {
+  const body = {
+    'system.auto_apply_threshold': parseInt(document.getElementById('set-auto-threshold').value),
+    'system.review_threshold': parseInt(document.getElementById('set-review-threshold').value),
+    'system.max_applications_per_day': parseInt(document.getElementById('set-max-apps').value),
+  };
+  document.querySelectorAll('.source-check').forEach(cb => {
+    body[cb.dataset.key] = cb.checked;
+  });
+  await api('/api/settings', 'POST', body);
+  const saved = document.getElementById('settings-saved');
+  saved.classList.remove('hidden');
+  setTimeout(() => saved.classList.add('hidden'), 3000);
+}
+
+// ── Auto Toggle ───────────────────────────────────────────────────────────
+async function toggleAutoMode() {
+  autoMode = !autoMode;
+  await api('/api/settings/auto-mode', 'POST', { enabled: autoMode });
+  updateToggleUI();
+  toast(autoMode ? 'Full Auto mode ON — jobs scoring 88+ will auto-submit' : 'Semi-Auto mode — you review all applications', autoMode ? 'warn' : 'info');
+}
+
+function updateToggleUI() {
+  const btn = document.getElementById('auto-toggle');
+  const knob = document.getElementById('toggle-knob');
+  if (autoMode) {
+    btn.classList.remove('bg-slate-300');
+    btn.classList.add('bg-emerald-500');
+    knob.style.transform = 'translateX(24px)';
+  } else {
+    btn.classList.remove('bg-emerald-500');
+    btn.classList.add('bg-slate-300');
+    knob.style.transform = 'translateX(0)';
+  }
+}
+
+// ── Actions ───────────────────────────────────────────────────────────────
+async function triggerDiscover() {
+  toast('Running discovery... this may take a few minutes', 'info');
+  const res = await api('/api/actions/discover', 'POST');
+  toast(`Discovery complete: ${JSON.stringify(res.new_jobs)}`, 'success');
+  loadQueue();
+  loadStats();
+}
+
+async function matchJobs() {
+  toast('Scoring unmatched jobs...', 'info');
+  const res = await api('/api/actions/match', 'POST');
+  toast(`Scored ${res.processed} jobs, ${res.queued} queued`, 'success');
+  loadQueue();
+  loadStats();
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────
+async function api(url, method = 'GET', body = null) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(url, opts);
+  if (!res.ok) throw new Error(`API error ${res.status}`);
+  return res.json();
+}
+
+let toastTimer;
+function toast(msg, type = 'info') {
+  const el = document.getElementById('toast');
+  const inner = document.getElementById('toast-inner');
+  const colors = {
+    success: 'bg-emerald-700',
+    warn: 'bg-amber-600',
+    info: 'bg-slate-800',
+    error: 'bg-red-700',
+  };
+  inner.className = `text-white text-sm px-4 py-3 rounded-xl shadow-lg max-w-sm ${colors[type] || colors.info}`;
+  inner.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add('hidden'), 4000);
+}
+
+function escHtml(str) {
+  return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>

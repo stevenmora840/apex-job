@@ -1,0 +1,162 @@
+{
+  "priority_companies": [
+    {
+      "name": "Anduril Industries",
+      "domain": "anduril.com",
+      "careers_url": "https://www.anduril.com/open-roles/",
+      "tier": 1,
+      "industry": "Defense Tech",
+      "location": "Costa Mesa, CA",
+      "growth_signal": "Series F - $1.5B raised",
+      "clearance_required": true,
+      "notes": "LA-area defense tech unicorn, aggressive hiring, data roles + clearance = strong fit"
+    },
+    {
+      "name": "Shield AI",
+      "domain": "shield.ai",
+      "careers_url": "https://shield.ai/careers/",
+      "tier": 1,
+      "industry": "Defense AI",
+      "location": "Remote / San Diego",
+      "growth_signal": "Series F",
+      "clearance_required": true,
+      "notes": "Autonomous defense AI, strong data engineering need"
+    },
+    {
+      "name": "Palantir Technologies",
+      "domain": "palantir.com",
+      "careers_url": "https://www.palantir.com/careers/",
+      "tier": 1,
+      "industry": "Defense Tech / Analytics",
+      "location": "Remote / Denver",
+      "growth_signal": "Public - $50B+ market cap, DoD contracts expanding",
+      "clearance_required": false,
+      "notes": "Defense analytics platform - NAVSEA background is directly relevant"
+    },
+    {
+      "name": "Rebellion Defense",
+      "domain": "rebelliondefense.com",
+      "careers_url": "https://rebelliondefense.com/careers",
+      "tier": 1,
+      "industry": "Defense AI",
+      "location": "Remote / DC",
+      "growth_signal": "Growing DoD contracts",
+      "clearance_required": true
+    },
+    {
+      "name": "SpaceX",
+      "domain": "spacex.com",
+      "careers_url": "https://www.spacex.com/careers/",
+      "tier": 1,
+      "industry": "Aerospace / Defense",
+      "location": "Hawthorne, CA",
+      "growth_signal": "Starshield expansion, Starlink scale",
+      "clearance_required": false,
+      "notes": "Hawthorne is near Bellflower - commutable"
+    },
+    {
+      "name": "Kratos Defense",
+      "domain": "kratosdefense.com",
+      "careers_url": "https://www.kratosdefense.com/careers",
+      "tier": 1,
+      "industry": "Defense",
+      "location": "San Diego / Remote",
+      "growth_signal": "Unmanned systems contracts growing",
+      "clearance_required": true
+    },
+    {
+      "name": "Booz Allen Hamilton",
+      "domain": "boozallen.com",
+      "careers_url": "https://www.boozallen.com/careers.html",
+      "tier": 2,
+      "industry": "Defense Consulting",
+      "location": "Remote / Nationwide",
+      "growth_signal": "Steady DoD contracts",
+      "clearance_required": true,
+      "notes": "Premium pay for cleared data analysts"
+    },
+    {
+      "name": "Leidos",
+      "domain": "leidos.com",
+      "careers_url": "https://careers.leidos.com/",
+      "tier": 2,
+      "industry": "Defense",
+      "location": "Remote / Nationwide",
+      "growth_signal": "Steady growth",
+      "clearance_required": true
+    },
+    {
+      "name": "SAIC",
+      "domain": "saic.com",
+      "careers_url": "https://jobs.saic.com/",
+      "tier": 2,
+      "industry": "Defense",
+      "location": "Remote / Nationwide",
+      "growth_signal": "Steady",
+      "clearance_required": true,
+      "notes": "Direct NAVSEA competitor - domain knowledge is a cheat code"
+    },
+    {
+      "name": "Relativity Space",
+      "domain": "relativityspace.com",
+      "careers_url": "https://www.relativityspace.com/careers",
+      "tier": 2,
+      "industry": "Aerospace",
+      "location": "Long Beach, CA",
+      "growth_signal": "Post-Series E, rebuilding for Terran R",
+      "clearance_required": false,
+      "notes": "Long Beach - very close to Bellflower"
+    },
+    {
+      "name": "ServiceTitan",
+      "domain": "servicetitan.com",
+      "careers_url": "https://www.servicetitan.com/careers",
+      "tier": 2,
+      "industry": "Tech (SaaS)",
+      "location": "Glendale, CA / Remote",
+      "growth_signal": "IPO-bound, Series H",
+      "clearance_required": false
+    },
+    {
+      "name": "Snap Inc.",
+      "domain": "snap.com",
+      "careers_url": "https://careers.snap.com/",
+      "tier": 2,
+      "industry": "Tech",
+      "location": "Santa Monica, CA",
+      "growth_signal": "Rebuilding",
+      "clearance_required": false
+    },
+    {
+      "name": "MITRE Corporation",
+      "domain": "mitre.org",
+      "careers_url": "https://www.mitre.org/careers",
+      "tier": 2,
+      "industry": "Defense FFRDC",
+      "location": "Remote / Nationwide",
+      "growth_signal": "Steady - non-profit FFRDC",
+      "clearance_required": true,
+      "notes": "Excellent benefits, mission-driven, strong data practice"
+    },
+    {
+      "name": "L3Harris Technologies",
+      "domain": "l3harris.com",
+      "careers_url": "https://careers.l3harris.com/",
+      "tier": 2,
+      "industry": "Defense",
+      "location": "Remote / Nationwide",
+      "growth_signal": "Growing post-merger",
+      "clearance_required": true
+    },
+    {
+      "name": "Joby Aviation",
+      "domain": "jobyaviation.com",
+      "careers_url": "https://www.jobyaviation.com/careers/",
+      "tier": 3,
+      "industry": "Aerospace / eVTOL",
+      "location": "Santa Cruz, CA / Remote",
+      "growth_signal": "DoD contract + Toyota investment",
+      "clearance_required": false
+    }
+  ]
+}
